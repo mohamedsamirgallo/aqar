@@ -15,7 +15,7 @@
     if (!iso) return "";
     var d = new Date(String(iso).length === 10 ? iso + "T00:00:00" : iso);
     if (isNaN(d.getTime())) return String(iso);
-    try { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return String(iso); }
+    try { return d.toLocaleDateString("ar-EG-u-nu-latn", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return String(iso); }
   }
   function shortPrice(n) {
     n = Number(n) || 0;
@@ -181,7 +181,7 @@
 
       $("#pTitle").textContent = p.title;
       $("#crumbArea").textContent = areaName(p.area);
-      $("#pMeta").textContent = typeName(p.type) + " · " + fmt(p.size) + " م² · " + areaName(p.area) + (p.created ? " · نُشر " + arDate(p.created) : "");
+      $("#pMeta").textContent = typeName(p.type) + " · " + fmt(p.size) + " م² · " + areaName(p.area);
       $("#pPrice").textContent = fmt(p.price) + " ج.م";
       $("#pPpm").textContent = ppm(p) ? fmt(ppm(p)) + " جنيه للمتر" : "";
       if (p.demo) $("#demoBadge").hidden = false;
