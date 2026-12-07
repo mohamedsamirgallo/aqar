@@ -83,13 +83,16 @@
     var badges = "";
     if (p.demo) badges += '<span class="badge demo">تجريبي</span>';
     if (p.status === "sold") badges += '<span class="badge sold">اتباع</span>';
+    var meta = [typeName(p.type), fmt(p.size) + "\u00A0م²"];
+    if (p.beds) meta.push(p.beds + "\u00A0غرف");
+    meta.push(areaName(p.area));
     return '<a class="card" href="property.html?id=' + encodeURIComponent(p.id) + '">' +
       '<div class="card-img">' +
-      (img ? '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" width="400" height="300">' : '<div class="no-img">بدون صورة</div>') +
-      badges + '<span class="badge price">' + fmt(p.price) + ' ج.م</span></div>' +
+      (img ? '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" width="800" height="500">' : '<div class="no-img">بدون صورة</div>') +
+      badges + '</div>' +
       '<div class="card-body"><h3>' + esc(p.title) + '</h3>' +
-      '<p class="meta">' + typeName(p.type) + ' · ' + fmt(p.size) + '\u00A0م²' + (p.beds ? ' · ' + p.beds + '\u00A0غرف' : '') + '</p>' +
-      '<p class="meta area-line">' + esc(areaName(p.area)) + (ppm(p) ? ' · ' + fmt(ppm(p)) + '\u00A0ج/م²' : '') + '</p>' +
+      '<p class="meta">' + meta.join(' · ') + '</p>' +
+      '<p class="card-price">' + fmt(p.price) + ' ج.م' + (ppm(p) ? '<span>' + fmt(ppm(p)) + '\u00A0ج/م²</span>' : '') + '</p>' +
       '</div></a>';
   }
 
@@ -218,6 +221,8 @@
     var disp = CFG.whatsappDisplay || waNumber();
     var el = $("#cWa"); if (el) el.textContent = disp;
     var btn = $("#cWaBtn"); if (btn) btn.href = waLink("السلام عليكم، عايز أستفسر عن عقار");
+    var call = $("#cCall"); if (call) call.href = "tel:+" + waNumber();
+    var phone = $("#cWa"); if (phone) phone.href = "tel:+" + waNumber();
   }
 
   window.AQ = {
