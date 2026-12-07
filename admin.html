@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>لوحة التحكم | عقارات سيدي سالم</title>
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=6">
 <style>
 .adm-top{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .adm-top .btn{flex:1}
@@ -48,7 +48,7 @@ code{background:#eef3f1;padding:1px 5px;border-radius:5px;font-size:12.5px}
 
 <main class="wrap section">
   <h1 class="page-title">لوحة تحكم العقارات</h1>
-  <p class="muted small">من هنا ترفع العقارات والصور. أي حفظ بيظهر على الموقع خلال دقيقة تقريبًا.</p>
+  <p class="muted small">من هنا ترفع العقارات والصور. الحفظ بيظهر على الموقع بعد دقيقة لعشر دقايق (كاش جيتهاب).</p>
 
   <section class="block" id="setupCard">
     <h2>الخطوة الأولى: ربط اللوحة بحساب GitHub</h2>
@@ -116,7 +116,7 @@ code{background:#eef3f1;padding:1px 5px;border-radius:5px;font-size:12.5px}
   <div class="wrap foot-in"><div><b data-site-name>عقارات سيدي سالم</b><p class="muted small">لوحة تحكم خاصة</p></div></div>
 </footer>
 
-<script src="config.js"></script>
+<script src="config.js?v=6"></script>
 <script>
 (function(){
   "use strict";
@@ -356,7 +356,7 @@ code{background:#eef3f1;padding:1px 5px;border-radius:5px;font-size:12.5px}
       data.properties.unshift(prop);
       msg("جاري حفظ بيانات العقار…","work");
       return writeData(data).then(function(){
-        msg("تم حفظ العقار ✓ هيظهر على الموقع خلال دقيقة تقريبًا.","ok");
+        msg("تم حفظ العقار ✓ هيظهر على الموقع بعد دقيقة لعشر دقايق.","ok");
         resetForm(); $("#formPanel").hidden=true; $("#listPanel").hidden=false; renderList();
       });
     }).catch(function(err){
