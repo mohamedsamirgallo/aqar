@@ -32,32 +32,14 @@
     <div class="wrap">
       <h1>دور على عقارك في سيدي سالم</h1>
       <p class="hero-sub">شقق ومنازل وأراضٍ ومحلات للبيع، بأسعار واضحة ومساحات حقيقية، من غير لف ودوران.</p>
-      <form class="quick-search" id="quickSearch" action="properties.html" method="get">
-        <div class="qs-row">
-          <label class="field">
-            <span>النوع</span>
-            <select name="type" id="qsType"><option value="">كل الأنواع</option></select>
-          </label>
-          <label class="field">
-            <span>المنطقة</span>
-            <select name="area" id="qsArea"><option value="">كل المناطق</option></select>
-          </label>
-        </div>
-        <div class="qs-row">
-          <label class="field">
-            <span>أقصى سعر</span>
-            <select name="max" id="qsMax">
-              <option value="">من غير حد</option>
-              <option value="500000">500 ألف</option>
-              <option value="1000000">مليون</option>
-              <option value="1500000">1.5 مليون</option>
-              <option value="2000000">2 مليون</option>
-              <option value="3000000">3 مليون</option>
-            </select>
-          </label>
-          <button class="btn primary" type="submit">اعرض العقارات</button>
-        </div>
+      <form class="quick-search simple" id="quickSearch" action="properties.html" method="get" role="search">
+        <label class="search-field">
+          <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M10 4a6 6 0 1 1-4.2 10.3l-.1-.1A6 6 0 0 1 10 4m0-2a8 8 0 1 0 4.9 14.3l4.4 4.4 1.4-1.4-4.4-4.4A8 8 0 0 0 10 2z"/></svg>
+          <input type="search" name="q" id="qsQ" placeholder="بتدوّر على إيه؟ شقة، أرض، محل، منطقة…" autocomplete="off" enterkeyhint="search">
+        </label>
+        <button class="btn primary" type="submit">دوّر</button>
       </form>
+      <p class="qs-hint">مثال: شقة 120 متر في الحدادي · أرض في القصابي · محل على الشارع الرئيسي</p>
     </div>
   </section>
 

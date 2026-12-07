@@ -31,6 +31,18 @@
     var a = (CFG.areas || []).filter(function (x) { return x.slug === slug; })[0];
     return a ? a.name : "سيدي سالم";
   }
+  function norm(s) {
+    return String(s == null ? "" : s).toLowerCase()
+      .replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+      .replace(/\s+/g, " ").trim();
+  }
+  function haystack(p) {
+    return norm([p.title, areaName(p.area), typeName(p.type), p.finish, p.floor, p.description,
+      (p.size || "") + " متر م2", p.beds ? p.beds + " غرف" : "", p.baths ? p.baths + " حمام" : "", p.price].join(" "));
+  }
   function ppm(p) { return p.size ? Math.round(p.price / p.size) : null; }
   function waNumber() { return String(CFG.whatsapp || "").replace(/\D/g, ""); }
   function waNumberFor(p) {
@@ -161,6 +173,7 @@
     if (params.get("area")) $("#fArea").value = params.get("area");
     if (params.get("max")) $("#fMax").value = params.get("max");
     if (params.get("sort")) $("#fSort").value = params.get("sort");
+    if (params.get("q")) $("#fQ").value = params.get("q");
     if (params.get("area")) {
       $("#listTitle").textContent = "عقارات للبيع في " + areaName(params.get("area"));
       $("#listSub").textContent = "كل اللي معروض في " + areaName(params.get("area")) + " دلوقتي.";
@@ -168,12 +181,15 @@
     loadData().then(function (d) {
       function apply() {
         var type = $("#fType").value, area = $("#fArea").value, beds = Number($("#fBeds").value) || 0,
-          max = Number($("#fMax").value) || 0, sort = $("#fSort").value;
+          max = Number($("#fMax").value) || 0, sort = $("#fSort").value,
+          q = ($("#fQ") ? $("#fQ").value : "").trim();
+        var toks = q ? norm(q).split(" ").filter(Boolean) : [];
         var items = d.list.filter(function (p) {
           if (type && p.type !== type) return false;
           if (area && p.area !== area) return false;
           if (beds && (Number(p.beds) || 0) < beds) return false;
           if (max && p.price > max) return false;
+          if (toks.length) { var h = haystack(p); if (!toks.every(function (t) { return h.indexOf(t) >= 0; })) return false; }
           return true;
         });
         items.sort(function (a, b) {
@@ -184,9 +200,11 @@
           return byNew(a, b);
         });
         renderGrid($("#listGrid"), items);
-        $("#resultCount").textContent = items.length ? items.length + " عقار معروض" : "مفيش نتايج بالفلاتر دي";
+        $("#resultCount").textContent = items.length
+          ? (q ? items.length + " نتيجة عن «" + q + "»" : items.length + " عقار معروض")
+          : (q ? "مفيش نتايج عن «" + q + "». جرّب كلمة أعم أو شيل الفلاتر." : "مفيش نتايج بالفلاتر دي");
       }
-      ["#fType", "#fArea", "#fBeds", "#fMax", "#fSort"].forEach(function (s) {
+      ["#fQ", "#fType", "#fArea", "#fBeds", "#fMax", "#fSort"].forEach(function (s) {
         var el = $(s); if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
       });
       $("#filters").addEventListener("submit", function (e) { e.preventDefault(); apply(); });
