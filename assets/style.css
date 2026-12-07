@@ -108,6 +108,7 @@ h1,h2,h3{line-height:1.35;margin:0 0 .5rem}
 .filters .btn{grid-column:1/-1}
 .filters .search-row{grid-column:1/-1}
 .count{font-size:13.5px;color:var(--muted);margin:6px 2px 12px}
+.list-bar[hidden]{display:none}
 .list-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:12px 0 0;font-size:13.5px}
 
 /* property page */
