@@ -1,6 +1,27 @@
 {
-  "updated": "7 ديسمبر 2026",
+  "updated": "٧ ديسمبر ٢٠٢٦",
   "properties": [
+    {
+      "id": "p-mxcmkjoh",
+      "title": "شقة اختبار 100 م - سيدي سالم",
+      "type": "apartment",
+      "area": "sidi-salem",
+      "price": 900000,
+      "size": 100,
+      "beds": 2,
+      "baths": 1,
+      "floor": "الأول",
+      "finish": "",
+      "phone": "",
+      "status": "available",
+      "demo": false,
+      "created": "2026-12-07",
+      "description": "إعلان اختبار للتحقق من لوحة التحكم، هيتحذف بعد التأكد.",
+      "images": [
+        "images/properties/p-mxcmkjoh/1796608931660-1.webp",
+        "images/properties/p-mxcmkjoh/1796608933944-2.webp"
+      ]
+    },
     {
       "id": "p-1001",
       "title": "شقة 120 م سوبر لوكس - سيدي سالم",
