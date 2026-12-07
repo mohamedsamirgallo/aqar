@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التحكم | عقارات سيدي سالم</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.adm-top{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.adm-top .btn{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid .full{grid-column:1/-1}
+textarea{width:100%;min-height:110px;padding:10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:15px;background:#fbfcfb}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 2px 0}
+.msg{margin:10px 0;padding:11px 13px;border-radius:10px;font-size:14px;display:none}
+.msg.ok{display:block;background:#e7f6ee;color:#0b6b3a}
+.msg.err{display:block;background:#fdecec;color:#9b1c1c}
+.msg.work{display:block;background:#eef3f8;color:#1d4e77}
+.previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.prev{position:relative;width:82px;height:62px;border-radius:9px;overflow:hidden;border:1px solid var(--line);background:#eef3f1}
+.prev img{width:100%;height:100%;object-fit:cover}
+.prev button{position:absolute;top:2px;left:2px;width:20px;height:20px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px;line-height:1;cursor:pointer}
+.prev span{position:absolute;bottom:0;right:0;left:0;background:rgba(0,0,0,.55);color:#fff;font-size:9px;text-align:center}
+.item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.item:last-child{border-bottom:0}
+.item img{width:64px;height:50px;object-fit:cover;border-radius:8px;background:#eef3f1}
+.item .it-body{flex:1;min-width:0}
+.item b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item small{color:var(--muted);font-size:12px}
+.item .it-acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mini{font-size:12px;padding:6px 9px;min-height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;font-family:inherit}
+.mini.danger{color:#9b1c1c;border-color:#f3c9c9}
+.tag{font-size:11px;padding:2px 7px;border-radius:999px;background:#eef3f1;color:#3c534a;margin-inline-start:4px}
+.tag.sold{background:#ffe1e1;color:#9b1c1c}
+.tag.demo{background:#fff3d6;color:#7a5200}
+.steps{font-size:13px;color:#33463d;line-height:1.9;margin:0;padding-inline-start:18px}
+code{background:#eef3f1;padding:1px 5px;border-radius:5px;font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="logo" href="index.html"><span class="logo-mark">ع</span><span class="logo-txt"><b data-site-name>عقارات سيدي سالم</b><small>لوحة التحكم</small></span></a>
+    <nav class="nav"><a href="index.html">الموقع</a><a href="properties.html">العقارات</a></nav>
+  </div>
+</header>
+
+<main class="wrap section">
+  <h1 class="page-title">لوحة تحكم العقارات</h1>
+  <p class="muted small">من هنا ترفع العقارات والصور. أي حفظ بيظهر على الموقع خلال دقيقة تقريبًا.</p>
+
+  <section class="block" id="setupCard">
+    <h2>الخطوة الأولى: ربط اللوحة بحساب GitHub</h2>
+    <p class="hint">الموقع ستاتيك على GitHub Pages، فالحفظ بيتم في الريبو نفسه. محتاج مفتاح (token) مرة واحدة بس، وبيتخزن في المتصفح ده.</p>
+    <ol class="steps">
+      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">إنشاء مفتاح جديد</a> (Fine-grained token).</li>
+      <li>اسم المفتاح: <code>aqar-admin</code>، ومدة الصلاحية: سنة أو أكتر.</li>
+      <li>Repository access: اختار <b>Only select repositories</b> ثم ريبو <code>aqar</code>.</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. وبس.</li>
+      <li>Generate token وانسخه والصقه هنا.</li>
+    </ol>
+    <div class="form-grid" style="margin-top:10px">
+      <label class="field full"><span>المفتاح (Token)</span><input id="tokInput" type="password" placeholder="github_pat_..." autocomplete="off"></label>
+    </div>
+    <div class="adm-top"><button class="btn primary" id="tokSave" type="button">حفظ واختبار الاتصال</button><button class="btn ghost" id="tokOut" type="button">مسح المفتاح</button></div>
+    <div class="msg" id="setupMsg"></div>
+  </section>
+
+  <div id="app" hidden>
+    <div class="adm-top">
+      <button class="btn primary" id="btnNew" type="button">+ عقار جديد</button>
+      <button class="btn ghost" id="btnList" type="button">العقارات المنشورة</button>
+    </div>
+    <div class="msg" id="msg"></div>
+
+    <form class="block" id="formPanel" hidden>
+      <h2 id="formTitle">عقار جديد</h2>
+      <div class="form-grid">
+        <label class="field full"><span>عنوان الإعلان</span><input id="fTitle" required placeholder="شقة 120 م سوبر لوكس - وسط سيدي سالم"></label>
+        <label class="field"><span>النوع</span><select id="fType" required></select></label>
+        <label class="field"><span>المنطقة</span><select id="fArea" required></select></label>
+        <label class="field"><span>السعر (جنيه)</span><input id="fPrice" type="number" inputmode="numeric" min="0" step="10000" required placeholder="1450000"></label>
+        <label class="field"><span>المساحة (م²)</span><input id="fSize" type="number" inputmode="numeric" min="1" required placeholder="120"></label>
+        <label class="field"><span>عدد الغرف</span><input id="fBeds" type="number" inputmode="numeric" min="0" placeholder="3"></label>
+        <label class="field"><span>عدد الحمامات</span><input id="fBaths" type="number" inputmode="numeric" min="0" placeholder="2"></label>
+        <label class="field"><span>الدور</span><input id="fFloor" placeholder="الثالث"></label>
+        <label class="field"><span>التشطيب</span><select id="fFinish"></select></label>
+        <label class="field"><span>رقم التواصل (اختياري)</span><input id="fPhone" type="tel" inputmode="tel" placeholder="لو فاضي هيستخدم الرقم الافتراضي"></label>
+        <label class="field"><span>الحالة</span><select id="fStatus"><option value="available">متاح</option><option value="sold">اتباع</option></select></label>
+        <label class="field full"><span>الوصف</span><textarea id="fDesc" placeholder="اكتب وصف العقار: التشطيب، الخدمات، القرب من إيه..."></textarea></label>
+        <label class="field full"><span>صور العقار (لحد 10 صور)</span><input id="fImages" type="file" accept="image/*" multiple></label>
+      </div>
+      <p class="hint">الصور بتتصغر وبتتحول WebP لوحدها قبل الرفع، فمش محتاج تعمل أي حاجة.</p>
+      <div class="previews" id="previews"></div>
+      <div class="adm-top">
+        <button class="btn primary" id="saveBtn" type="submit">حفظ العقار</button>
+        <button class="btn ghost" id="cancelBtn" type="button">إلغاء</button>
+      </div>
+      <p class="hint" id="saveHint"></p>
+    </form>
+
+    <section class="block" id="listPanel" hidden>
+      <h2>العقارات المنشورة <span class="tag" id="countTag"></span></h2>
+      <div id="items"></div>
+      <div class="adm-top" style="margin-top:14px">
+        <button class="btn ghost" id="hideDemo" type="button">إخفاء الإعلانات التجريبية</button>
+        <button class="btn ghost" id="showDemo" type="button">إظهار الإعلانات التجريبية</button>
+      </div>
+      <p class="hint">الإعلانات التجريبية بتتشال من الموقع أول ما يبقى عندك إعلان حقيقي. مش بتتمسح من غير أمرك.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in"><div><b data-site-name>عقارات سيدي سالم</b><p class="muted small">لوحة تحكم خاصة</p></div></div>
+</footer>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  "use strict";
+  var CFG = window.SITE_CONFIG || {};
+  var OWNER = (CFG.admin && CFG.admin.owner) || "mohamedsamirgallo";
+  var REPO = (CFG.admin && CFG.admin.repo) || "aqar";
+  var BRANCH = (CFG.admin && CFG.admin.branch) || "main";
+  var API = "https://api.github.com";
+  var TOKEN_KEY = "aqar_token";
+  var token = localStorage.getItem(TOKEN_KEY) || "";
+  var data = { updated: "", properties: [] };
+  var dataSha = null;
+  var editingId = null;
+  var keepImages = [];
+  var newFiles = [];
+  var busy = false;
+
+  function $(s){ return document.querySelector(s); }
+  function el(tag, cls, html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function fmt(n){ return (Number(n)||0).toLocaleString("en-US"); }
+  function msg(text, kind){ var m=$("#msg"); m.className="msg "+(kind||""); m.textContent=text||""; }
+  function setupMsg(text, kind){ var m=$("#setupMsg"); m.className="msg "+(kind||""); m.textContent=text||""; }
+
+  function headers(){ return { "Authorization":"Bearer "+token, "Accept":"application/vnd.github+json", "X-GitHub-Api-Version":"2022-11-28" }; }
+  function gh(method, path, body){
+    return fetch(API+path, { method: method, headers: Object.assign({"Content-Type":"application/json"}, headers()), body: body?JSON.stringify(body):undefined })
+      .then(function(r){
+        return r.text().then(function(txt){
+          var j=null; try{ j = txt?JSON.parse(txt):null; }catch(e){}
+          if(r.status===404) return null;
+          if(!r.ok){ var err=new Error((j&&j.message)||("HTTP "+r.status)); err.status=r.status; throw err; }
+          return j;
+        });
+      });
+  }
+  function b64enc(str){
+    var bytes = new TextEncoder().encode(str), bin="";
+    for(var i=0;i<bytes.length;i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64dec(b64){
+    var bin = atob(String(b64).replace(/\s/g,""));
+    var bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder("utf-8").decode(bytes);
+  }
+
+  function readData(){
+    return gh("GET","/repos/"+OWNER+"/"+REPO+"/contents/data/properties.json?ref="+BRANCH).then(function(j){
+      if(!j){ data={updated:"",properties:[]}; dataSha=null; return data; }
+      data = JSON.parse(b64dec(j.content)); dataSha = j.sha;
+      if(!data.properties) data.properties=[];
+      return data;
+    });
+  }
+  function writeData(d){
+    var today = new Date().toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+    d.updated = today;
+    return gh("PUT","/repos/"+OWNER+"/"+REPO+"/contents/data/properties.json", {
+      message: "تحديث العقارات من لوحة التحكم",
+      content: b64enc(JSON.stringify(d,null,2)),
+      branch: BRANCH,
+      sha: dataSha || undefined
+    }).then(function(res){ if(res && res.content) dataSha = res.content.sha; return res; });
+  }
+
+  function loadImg(file){
+    return new Promise(function(res,rej){
+      var url=URL.createObjectURL(file), img=new Image();
+      img.onload=function(){ URL.revokeObjectURL(url); res(img); };
+      img.onerror=function(){ URL.revokeObjectURL(url); rej(new Error("الصورة دي مش مقروءة")); };
+      img.src=url;
+    });
+  }
+  function compress(file){
+    return loadImg(file).then(function(img){
+      var maxW=1400, scale=Math.min(1, maxW/(img.naturalWidth||maxW));
+      var w=Math.max(1,Math.round((img.naturalWidth||maxW)*scale)), h=Math.max(1,Math.round((img.naturalHeight||maxW)*scale));
+      var c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      return new Promise(function(res){
+        c.toBlob(function(b){
+          if(b && b.type==="image/webp") return res({blob:b, ext:"webp"});
+          c.toBlob(function(jb){ res({blob:jb, ext:"jpg"}); },"image/jpeg",0.82);
+        },"image/webp",0.82);
+      });
+    });
+  }
+  function blobB64(blob){
+    return new Promise(function(res,rej){
+      var fr=new FileReader();
+      fr.onload=function(){ res(String(fr.result).split(",")[1]); };
+      fr.onerror=rej;
+      fr.readAsDataURL(blob);
+    });
+  }
+  function putImage(path, b64){
+    return gh("PUT","/repos/"+OWNER+"/"+REPO+"/contents/"+path, { message:"صورة عقار", content:b64, branch:BRANCH });
+  }
+  function delFile(path){
+    return gh("GET","/repos/"+OWNER+"/"+REPO+"/contents/"+path+"?ref="+BRANCH).then(function(j){
+      if(!j) return null;
+      return gh("DELETE","/repos/"+OWNER+"/"+REPO+"/contents/"+path, { message:"حذف صورة", sha:j.sha, branch:BRANCH });
+    }).catch(function(){ return null; });
+  }
+
+  function renderPreviews(){
+    var box=$("#previews"); box.innerHTML="";
+    keepImages.forEach(function(src, i){
+      var d=el("div","prev","<img src='"+esc(src)+"' alt=''><button type='button' title='حذف' data-k='"+i+"'>×</button>");
+      box.appendChild(d);
+    });
+    newFiles.forEach(function(f, i){
+      var d=el("div","prev","<img src='"+f.url+"' alt=''><button type='button' title='حذف' data-n='"+i+"'>×</button><span>"+Math.round(f.file.size/1024)+"ك</span>");
+      box.appendChild(d);
+    });
+    box.onclick=function(e){
+      var b=e.target.closest("button"); if(!b) return;
+      if(b.dataset.k!=null){ keepImages.splice(Number(b.dataset.k),1); }
+      if(b.dataset.n!=null){ var f=newFiles[Number(b.dataset.n)]; URL.revokeObjectURL(f.url); newFiles.splice(Number(b.dataset.n),1); }
+      renderPreviews();
+    };
+  }
+
+  function resetForm(){
+    editingId=null; keepImages=[]; newFiles=[]; renderPreviews();
+    $("#formTitle").textContent="عقار جديد";
+    ["fTitle","fPrice","fSize","fBeds","fBaths","fFloor","fPhone","fDesc"].forEach(function(id){ $("#"+id).value=""; });
+    $("#fStatus").value="available"; $("#fImages").value="";
+    $("#saveHint").textContent="";
+  }
+
+  function fillSelects(){
+    $("#fType").innerHTML = (CFG.types||[]).map(function(t){ return "<option value='"+t.v+"'>"+t.n+"</option>"; }).join("");
+    $("#fArea").innerHTML = (CFG.areas||[]).map(function(a){ return "<option value='"+a.slug+"'>"+a.name+"</option>"; }).join("");
+    $("#fFinish").innerHTML = "<option value=''>—</option>" + (CFG.finishes||[]).map(function(f){ return "<option value='"+f+"'>"+f+"</option>"; }).join("");
+  }
+
+  function areaName(slug){ var a=(CFG.areas||[]).filter(function(x){return x.slug===slug;})[0]; return a?a.name:slug; }
+  function typeName(v){ var t=(CFG.types||[]).filter(function(x){return x.v===v;})[0]; return t?t.n:v; }
+
+  function renderList(){
+    var box=$("#items"); box.innerHTML="";
+    $("#countTag").textContent = data.properties.length + " عقار";
+    if(!data.properties.length){ box.appendChild(el("p","empty","لسه مفيش عقارات. اضغط «عقار جديد» وابدأ.")); return; }
+    data.properties.slice().sort(function(a,b){ return String(b.created||"").localeCompare(String(a.created||"")); }).forEach(function(p){
+      var img=(p.images&&p.images[0])||"";
+      var tags = (p.status==="sold"?'<span class="tag sold">اتباع</span>':"") + (p.demo?'<span class="tag demo">تجريبي</span>':"") + (p.hidden?'<span class="tag">مخفي</span>':"");
+      var row=el("div","item",
+        (img?"<img src='"+esc(img)+"' alt='' loading='lazy'>":"<img alt=''>")+
+        "<div class='it-body'><b>"+esc(p.title)+"</b><small>"+typeName(p.type)+" · "+areaName(p.area)+" · "+fmt(p.price)+" ج"+tags+"</small></div>"+
+        "<div class='it-acts'>"+
+          "<button class='mini' data-act='edit' data-id='"+p.id+"'>تعديل</button>"+
+          "<button class='mini' data-act='status' data-id='"+p.id+"'>"+(p.status==="sold"?"خلّيه متاح":"علّمه اتباع")+"</button>"+
+          "<button class='mini danger' data-act='del' data-id='"+p.id+"'>حذف</button>"+
+        "</div>");
+      box.appendChild(row);
+    });
+    box.onclick=function(e){
+      var b=e.target.closest("button"); if(!b) return;
+      var p=data.properties.filter(function(x){return x.id===b.dataset.id;})[0]; if(!p) return;
+      if(b.dataset.act==="edit") startEdit(p);
+      if(b.dataset.act==="status"){ p.status = p.status==="sold"?"available":"sold"; saveQuiet("تم تغيير حالة العقار"); }
+      if(b.dataset.act==="del"){
+        if(!confirm("متأكد إنك عايز تحذف: "+p.title+" ؟")) return;
+        var imgs=(p.images||[]).slice();
+        data.properties = data.properties.filter(function(x){return x.id!==p.id;});
+        saveQuiet("تم حذف العقار").then(function(){ imgs.forEach(function(src){ delFile(src); }); });
+      }
+    };
+  }
+
+  function startEdit(p){
+    editingId=p.id; keepImages=(p.images||[]).slice(); newFiles=[]; renderPreviews();
+    $("#formTitle").textContent="تعديل: "+p.title;
+    $("#fTitle").value=p.title||""; $("#fType").value=p.type||"apartment"; $("#fArea").value=p.area||"sidi-salem";
+    $("#fPrice").value=p.price||""; $("#fSize").value=p.size||""; $("#fBeds").value=(p.beds||""); $("#fBaths").value=(p.baths||"");
+    $("#fFloor").value=p.floor||""; $("#fFinish").value=p.finish||""; $("#fPhone").value=p.phone||"";
+    $("#fDesc").value=p.description||""; $("#fStatus").value=p.status||"available";
+    $("#formPanel").hidden=false; $("#listPanel").hidden=true; window.scrollTo(0,0);
+  }
+
+  function saveQuiet(okText){
+    msg("جاري الحفظ…","work");
+    return writeData(data).then(function(){ msg(okText+" ✓ التعديلات بتظهر على الموقع خلال دقيقة.","ok"); renderList(); })
+      .catch(function(e){ msg("فشل الحفظ: "+e.message,"err"); throw e; });
+  }
+
+  function onSubmit(e){
+    e.preventDefault();
+    if(busy) return;
+    var title=$("#fTitle").value.trim(), price=Number($("#fPrice").value), size=Number($("#fSize").value);
+    if(!title || !price || !size){ msg("لازم عنوان وسعر ومساحة.","err"); return; }
+    if(newFiles.length + keepImages.length > 10){ msg("الحد الأقصى 10 صور للعقار.","err"); return; }
+    busy=true; $("#saveBtn").disabled=true;
+
+    var id = editingId || ("p-"+Date.now().toString(36));
+    var imgs = keepImages.slice();
+    msg("جاري ضغط الصور ورفعها…","work");
+
+    var chain = Promise.resolve();
+    newFiles.forEach(function(item, i){
+      chain = chain.then(function(){
+        msg("جاري رفع الصورة "+(i+1)+" من "+newFiles.length+"…","work");
+        return compress(item.file).then(function(res){
+          return blobB64(res.blob).then(function(b64){
+            var path="images/properties/"+id+"/"+Date.now()+"-"+(i+1)+"."+res.ext;
+            return putImage(path,b64).then(function(){ imgs.push(path); });
+          });
+        });
+      });
+    });
+
+    chain.then(function(){
+      var prop = {
+        id: id,
+        title: title,
+        type: $("#fType").value,
+        area: $("#fArea").value,
+        price: price,
+        size: size,
+        beds: Number($("#fBeds").value)||0,
+        baths: Number($("#fBaths").value)||0,
+        floor: $("#fFloor").value.trim(),
+        finish: $("#fFinish").value,
+        phone: $("#fPhone").value.replace(/[^\d+]/g,""),
+        status: $("#fStatus").value,
+        demo: false,
+        created: new Date().toISOString().slice(0,10),
+        description: $("#fDesc").value.trim(),
+        images: imgs
+      };
+      var old = data.properties.filter(function(x){return x.id===id;})[0];
+      if(old && old.demo) prop.demo = false;
+      data.properties = data.properties.filter(function(x){return x.id!==id;});
+      data.properties.unshift(prop);
+      msg("جاري حفظ بيانات العقار…","work");
+      return writeData(data).then(function(){
+        msg("تم حفظ العقار ✓ هيظهر على الموقع خلال دقيقة تقريبًا.","ok");
+        resetForm(); $("#formPanel").hidden=true; $("#listPanel").hidden=false; renderList();
+      });
+    }).catch(function(err){
+      var m = err.message||"";
+      if(err.status===401 || err.status===403) m = "المفتاح مش مسموح له بالكتابة. راجع صلاحية Contents: Read and write.";
+      if(err.status===409) m = "في تعديل تاني حصل في نفس الوقت. حدّث الصفحة وجرب تاني.";
+      msg("فشل الحفظ: "+m,"err");
+    }).then(function(){
+      busy=false; $("#saveBtn").disabled=false;
+    });
+  }
+
+  function bind(){
+    $("#tokSave").addEventListener("click", function(){
+      var v=$("#tokInput").value.trim();
+      if(!v){ setupMsg("الصق المفتاح الأول.","err"); return; }
+      token=v; localStorage.setItem(TOKEN_KEY,token);
+      setupMsg("بجرب الاتصال…","work");
+      gh("GET","/repos/"+OWNER+"/"+REPO).then(function(r){
+        if(!r) throw new Error("الريبو "+OWNER+"/"+REPO+" مش موجود أو المفتاح مش شايفه");
+        setupMsg("تمام، متصل بـ "+r.full_name+" ✓","ok");
+        start();
+      }).catch(function(e){ setupMsg("فشل الاتصال: "+(e.message||"")+" — اتأكد إن المفتاح على ريبو "+REPO,"err"); });
+    });
+    $("#tokOut").addEventListener("click", function(){
+      localStorage.removeItem(TOKEN_KEY); token=""; $("#tokInput").value="";
+      $("#app").hidden=true; setupMsg("اتمسح المفتاح من المتصفح.","ok");
+    });
+    $("#btnNew").addEventListener("click", function(){ resetForm(); $("#formPanel").hidden=false; $("#listPanel").hidden=true; window.scrollTo(0,0); });
+    $("#btnList").addEventListener("click", function(){ $("#formPanel").hidden=true; $("#listPanel").hidden=false; renderList(); });
+    $("#cancelBtn").addEventListener("click", function(){ resetForm(); $("#formPanel").hidden=true; $("#listPanel").hidden=false; });
+    $("#formPanel").addEventListener("submit", onSubmit);
+    $("#fImages").addEventListener("change", function(e){
+      var files=Array.prototype.slice.call(e.target.files||[]);
+      files.forEach(function(f){
+        if(!/^image\//.test(f.type)) return;
+        if(newFiles.length + keepImages.length >= 10) return;
+        newFiles.push({file:f, url:URL.createObjectURL(f)});
+      });
+      e.target.value=""; renderPreviews();
+    });
+    $("#hideDemo").addEventListener("click", function(){
+      var real = data.properties.filter(function(p){ return !p.demo; });
+      if(!real.length){ msg("لسه مفيش عقار حقيقي. أضف عقار الأول وبعدين اخفي التجريبي.","err"); return; }
+      data.properties.forEach(function(p){ if(p.demo) p.hidden=true; });
+      saveQuiet("تم إخفاء الإعلانات التجريبية");
+    });
+    $("#showDemo").addEventListener("click", function(){
+      data.properties.forEach(function(p){ if(p.demo) p.hidden=false; });
+      saveQuiet("تم إرجاع الإعلانات التجريبية");
+    });
+  }
+
+  function start(){
+    $("#app").hidden=false;
+    fillSelects(); resetForm(); renderPreviews();
+    $("#listPanel").hidden=false; $("#formPanel").hidden=true;
+    msg("جاري تحميل العقارات…","work");
+    readData().then(function(){ msg(""); renderList(); })
+      .catch(function(e){ msg("تعذر تحميل العقارات: "+e.message,"err"); });
+  }
+
+  if(token){ start(); } else { $("#setupCard").hidden=false; }
+  bind();
+  document.querySelectorAll("[data-site-name]").forEach(function(n){ n.textContent=(CFG.siteName||"عقارات"); });
+})();
+</script>
+</body>
+</html>

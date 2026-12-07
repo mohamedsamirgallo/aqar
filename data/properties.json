@@ -1,0 +1,131 @@
+{
+  "updated": "7 ديسمبر 2026",
+  "properties": [
+    {
+      "id": "p-1001",
+      "title": "شقة 120 م سوبر لوكس - وسط سيدي سالم",
+      "type": "apartment",
+      "area": "sidi-salem",
+      "price": 1450000,
+      "size": 120,
+      "beds": 3,
+      "baths": 2,
+      "floor": "الثالث",
+      "finish": "سوبر لوكس",
+      "phone": "",
+      "status": "available",
+      "demo": true,
+      "created": "2026-12-05",
+      "description": "شقة 120 متر في قلب سيدي سالم، الدور الثالث، 3 غرف وصالة كبيرة وحمامين. التشطيب سوبر لوكس والسيراميك جديد، المطبخ متشطب، والبلكونة على الشارع الرئيسي. قريبة من المدارس والمواصلات، والسعر قابل للتفاوض الجدي.",
+      "images": [
+        "images/properties/p-1001/1.webp",
+        "images/properties/p-1001/2.webp",
+        "images/properties/p-1001/3.webp"
+      ]
+    },
+    {
+      "id": "p-1002",
+      "title": "شقة 90 م نص تشطيب - الحدادي",
+      "type": "apartment",
+      "area": "el-hadady",
+      "price": 780000,
+      "size": 90,
+      "beds": 2,
+      "baths": 1,
+      "floor": "الأول",
+      "finish": "نصف تشطيب",
+      "phone": "",
+      "status": "available",
+      "demo": true,
+      "created": "2026-12-04",
+      "description": "شقة 90 متر في الحدادي، الدور الأول، غرفتين وحمام. نصف تشطيب (محارة ومواسير)، مناسبة للي عايز يشطب على مزاجه. الشارع هادي ومياه وكهرباء واصلة، وقريبة من الطريق الرئيسي.",
+      "images": [
+        "images/properties/p-1002/1.webp",
+        "images/properties/p-1002/2.webp"
+      ]
+    },
+    {
+      "id": "p-1003",
+      "title": "منزل دورين 200 م - الصالحات",
+      "type": "villa",
+      "area": "el-salhat",
+      "price": 2300000,
+      "size": 200,
+      "beds": 4,
+      "baths": 3,
+      "floor": "دورين",
+      "finish": "متشطب",
+      "phone": "",
+      "status": "available",
+      "demo": true,
+      "created": "2026-12-03",
+      "description": "منزل على دورين في الصالحات، 200 متر إجمالي، 4 غرف و3 حمامات وصالة كبيرة في كل دور. متشطب وجاهز للسكن، وفيه حوش صغير أمام البيت ومكان لركن العربية. مناسب لأسرة كبيرة أو دورين منفصلين.",
+      "images": [
+        "images/properties/p-1003/1.webp",
+        "images/properties/p-1003/2.webp"
+      ]
+    },
+    {
+      "id": "p-1004",
+      "title": "أرض 200 م على شارع 8 متر - القصابي",
+      "type": "land",
+      "area": "el-qasaby",
+      "price": 600000,
+      "size": 200,
+      "beds": 0,
+      "baths": 0,
+      "floor": "",
+      "finish": "",
+      "phone": "",
+      "status": "available",
+      "demo": true,
+      "created": "2026-12-02",
+      "description": "قطعة أرض 200 متر على شارع 8 متر في القصابي، مسورة وبها عداد كهرباء. الأرض مستوية وجاهزة للبناء، والمنطقة فيها بناء سكني قائم. الأوراق سليمة والبيع بعقد مسجل.",
+      "images": [
+        "images/properties/p-1004/1.webp",
+        "images/properties/p-1004/2.webp"
+      ]
+    },
+    {
+      "id": "p-1005",
+      "title": "محل 45 م على الشارع الرئيسي - سيدي سالم",
+      "type": "shop",
+      "area": "sidi-salem",
+      "price": 950000,
+      "size": 45,
+      "beds": 0,
+      "baths": 1,
+      "floor": "أرضي",
+      "finish": "متشطب",
+      "phone": "",
+      "status": "available",
+      "demo": true,
+      "created": "2026-12-01",
+      "description": "محل 45 متر بواجهة 5 متر على الشارع الرئيسي في سيدي سالم، أرضي وحمام. متشطب وسيراميك جديد، والمنطقة حركة تجارية طول اليوم. مناسب لأي نشاط تجاري أو صيدلية أو كافيه.",
+      "images": [
+        "images/properties/p-1005/1.webp"
+      ]
+    },
+    {
+      "id": "p-1006",
+      "title": "شقة 140 م مفروشة - العيسوية",
+      "type": "apartment",
+      "area": "el-aysawiya",
+      "price": 1700000,
+      "size": 140,
+      "beds": 3,
+      "baths": 2,
+      "floor": "الثاني",
+      "finish": "مفروش",
+      "phone": "",
+      "status": "available",
+      "demo": true,
+      "created": "2026-11-29",
+      "description": "شقة 140 متر مفروشة بالكامل في العيسوية، الدور الثاني، 3 غرف وصالة وحمامين. الأثاث كله جديد (غرف نوم، صالة، مطبخ، تكييف في غرفة النوم). جاهزة للسكن فورًا، ومناسبة كسكن أو إيجار.",
+      "images": [
+        "images/properties/p-1006/1.webp",
+        "images/properties/p-1006/2.webp"
+      ]
+    }
+  ]
+}

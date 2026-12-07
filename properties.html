@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>عقارات للبيع في سيدي سالم | شقق وأراضي ومحلات</title>
+<meta name="description" content="كل العقارات المعروضة للبيع في سيدي سالم ومركزها، مع فلاتر بالمنطقة والنوع والمساحة والسعر.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e5b4a'/%3E%3Cpath d='M16 34l16-13 16 13v14a2 2 0 0 1-2 2h-8V40h-12v10h-8a2 2 0 0 1-2-2z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="logo" href="index.html"><span class="logo-mark">ع</span><span class="logo-txt"><b data-site-name>عقارات سيدي سالم</b><small data-site-sub>كفر الشيخ</small></span></a>
+    <nav class="nav">
+      <a href="properties.html" class="on">عقارات للبيع</a>
+      <a href="areas.html">المناطق</a>
+      <a href="prices.html">أسعار المتر</a>
+      <a href="contact.html">تواصل</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap section">
+  <h1 class="page-title" id="listTitle">عقارات للبيع</h1>
+  <p class="muted small" id="listSub">اختار من الفلاتر اللي تحت.</p>
+
+  <form class="filters" id="filters">
+    <label class="field"><span>النوع</span><select name="type" id="fType"><option value="">كل الأنواع</option></select></label>
+    <label class="field"><span>المنطقة</span><select name="area" id="fArea"><option value="">كل المناطق</option></select></label>
+    <label class="field"><span>الغرف</span><select name="beds" id="fBeds"><option value="">الكل</option><option value="1">1+</option><option value="2">2+</option><option value="3">3+</option><option value="4">4+</option></select></label>
+    <label class="field"><span>أقصى سعر</span><input name="max" id="fMax" type="number" inputmode="numeric" placeholder="مثال 1500000" min="0" step="50000"></label>
+    <label class="field"><span>الترتيب</span>
+      <select name="sort" id="fSort">
+        <option value="new">الأحدث</option>
+        <option value="cheap">الأرخص</option>
+        <option value="expensive">الأغلى</option>
+        <option value="big">الأكبر مساحة</option>
+        <option value="meter">أرخص سعر متر</option>
+      </select>
+    </label>
+    <button class="btn ghost" type="reset" id="fReset">مسح الفلاتر</button>
+  </form>
+
+  <p class="count" id="resultCount"></p>
+  <div class="grid" id="listGrid"><p class="loading">جاري التحميل…</p></div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div><b data-site-name>عقارات سيدي سالم</b><p class="muted small">سيدي سالم، محافظة كفر الشيخ</p></div>
+    <div class="foot-links"><a href="properties.html">عقارات للبيع</a><a href="areas.html">المناطق</a><a href="prices.html">أسعار المتر</a><a href="contact.html">تواصل</a></div>
+  </div>
+</footer>
+<a class="wa-float" id="waFloat" href="#" aria-label="تواصل واتساب"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.7-.6-2.9-1.3-4.8-4.3-5-4.5-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.1 1.5 1.8 1 .9 1.8 1.2 2.1 1.3.2.1.4.1.6-.1l.9-1c.2-.2.4-.2.6-.1l1.8.9c.5.2.5.4.5.6 0 .2 0 .7-.2 1.3z"/></svg></a>
+<script src="config.js"></script>
+<script src="assets/app.js"></script>
+<script>AQ.initList();</script>
+</body>
+</html>
