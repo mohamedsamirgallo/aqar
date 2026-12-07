@@ -11,6 +11,12 @@
     });
   }
   function fmt(n) { return (Number(n) || 0).toLocaleString("en-US"); }
+  function arDate(iso) {
+    if (!iso) return "";
+    var d = new Date(String(iso).length === 10 ? iso + "T00:00:00" : iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try { return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return String(iso); }
+  }
   function shortPrice(n) {
     n = Number(n) || 0;
     if (n >= 1000000) { var m = n / 1000000; return (m % 1 === 0 ? m : m.toFixed(2)) + " مليون"; }
@@ -70,8 +76,8 @@
       (img ? '<img src="' + esc(img) + '" alt="' + esc(p.title) + '" loading="lazy" decoding="async" width="400" height="300">' : '<div class="no-img">بدون صورة</div>') +
       badges + '<span class="badge price">' + fmt(p.price) + ' ج.م</span></div>' +
       '<div class="card-body"><h3>' + esc(p.title) + '</h3>' +
-      '<p class="meta">' + typeName(p.type) + ' · ' + fmt(p.size) + ' م²' + (p.beds ? ' · ' + p.beds + ' غرف' : '') + '</p>' +
-      '<p class="meta area-line">' + esc(areaName(p.area)) + (ppm(p) ? ' · ' + fmt(ppm(p)) + ' ج/م²' : '') + '</p>' +
+      '<p class="meta">' + typeName(p.type) + ' · ' + fmt(p.size) + '\u00A0م²' + (p.beds ? ' · ' + p.beds + '\u00A0غرف' : '') + '</p>' +
+      '<p class="meta area-line">' + esc(areaName(p.area)) + (ppm(p) ? ' · ' + fmt(ppm(p)) + '\u00A0ج/م²' : '') + '</p>' +
       '</div></a>';
   }
 
@@ -224,7 +230,7 @@
 
       $("#pTitle").textContent = p.title;
       $("#crumbArea").textContent = areaName(p.area);
-      $("#pMeta").textContent = typeName(p.type) + " · " + fmt(p.size) + " م² · " + areaName(p.area) + (p.created ? " · نُشر " + p.created : "");
+      $("#pMeta").textContent = typeName(p.type) + " · " + fmt(p.size) + " م² · " + areaName(p.area) + (p.created ? " · نُشر " + arDate(p.created) : "");
       $("#pPrice").textContent = fmt(p.price) + " ج.م";
       $("#pPpm").textContent = ppm(p) ? fmt(ppm(p)) + " جنيه للمتر" : "";
       if (p.demo) $("#demoBadge").hidden = false;
