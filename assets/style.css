@@ -129,7 +129,8 @@ h1,h2,h3{line-height:1.35;margin:0 0 .5rem}
 .specs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:0}
 .specs div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dashed var(--line);padding-bottom:7px}
 .specs dt{color:var(--muted);font-size:13.5px;margin:0}
-.specs dd{margin:0;font-weight:700;font-size:14px}
+.specs dd{margin:0;font-weight:700;font-size:14px;white-space:nowrap}
+.specs div.wide{grid-column:1/-1}
 .desc{margin:0;font-size:15px;white-space:pre-line}
 
 /* tables */

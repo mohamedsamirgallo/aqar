@@ -197,8 +197,8 @@
         ["المنطقة", areaName(p.area)],
         ["الحالة", p.status === "sold" ? "اتباع" : "متاح"]
       ];
-      if (p.created) rows.push(["تاريخ النشر", arDate(p.created)]);
-      $("#pSpecs").innerHTML = rows.map(function (r) { return "<div><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("");
+      if (p.created) rows.push(["تاريخ النشر", arDate(p.created), true]);
+      $("#pSpecs").innerHTML = rows.map(function (r) { return "<div" + (r[2] ? ' class="wide"' : "") + "><dt>" + esc(r[0]) + "</dt><dd>" + esc(r[1]) + "</dd></div>"; }).join("");
       if (p.description) { $("#pDesc").textContent = p.description; } else { $("#descBlock").hidden = true; }
 
       var wa = $("#pWa"); wa.href = waLink(waPropText(p), waNumberFor(p));
