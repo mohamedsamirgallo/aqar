@@ -101,32 +101,6 @@
 
   function byNew(a, b) { return String(b.created || "").localeCompare(String(a.created || "")); }
 
-  function areaStats(list) {
-    var out = {};
-    (CFG.areas || []).forEach(function (a) { out[a.slug] = { slug: a.slug, name: a.name, n: 0, apt: 0, aptPpmSum: 0, land: 0, landPpmSum: 0, min: 0, max: 0 }; });
-    list.forEach(function (p) {
-      var s = out[p.area]; if (!s) { s = out[p.area] = { slug: p.area, name: areaName(p.area), n: 0, apt: 0, aptPpmSum: 0, land: 0, landPpmSum: 0, min: 0, max: 0 }; }
-      s.n++;
-      var m = ppm(p);
-      if (p.type === "apartment" && m) { s.apt++; s.aptPpmSum += m; }
-      if (p.type === "land" && m) { s.land++; s.landPpmSum += m; }
-      if (!s.min || p.price < s.min) s.min = p.price;
-      if (p.price > s.max) s.max = p.price;
-    });
-    return out;
-  }
-
-  function areaRows(list) {
-    var st = areaStats(list), rows = [];
-    Object.keys(st).forEach(function (k) {
-      var s = st[k];
-      s.aptPpm = s.apt ? Math.round(s.aptPpmSum / s.apt) : 0;
-      s.landPpm = s.land ? Math.round(s.landPpmSum / s.land) : 0;
-      rows.push(s);
-    });
-    return rows.filter(function (s) { return s.n > 0; }).sort(function (a, b) { return b.n - a.n; });
-  }
-
   function fillSelect(el, items, placeholder) {
     if (!el) return;
     el.innerHTML = '<option value="">' + placeholder + "</option>" + items.map(function (o) {
@@ -137,26 +111,9 @@
   /* ---------- الصفحة الرئيسية ---------- */
   function initHome() {
     applyConfig();
-    fillSelect($("#qsType"), (CFG.types || []).map(function (t) { return { v: t.v, n: t.n }; }), "كل الأنواع");
-    fillSelect($("#qsArea"), (CFG.areas || []).map(function (a) { return { v: a.slug, n: a.name }; }), "كل المناطق");
     var cta = $("#ctaWa"); if (cta) cta.href = waLink("السلام عليكم، عندي عقار عايز أعرضه للبيع");
     loadData().then(function (d) {
       renderGrid($("#latestGrid"), d.list.slice().sort(byNew).slice(0, 6));
-      var chips = $("#areaChips");
-      if (chips) {
-        var rows = areaRows(d.list);
-        chips.innerHTML = rows.length ? rows.map(function (s) {
-          return '<a class="chip" href="area.html?a=' + encodeURIComponent(s.slug) + '">' + esc(s.name) + ' <span>' + s.n + "</span></a>";
-        }).join("") : '<p class="empty">لسه مفيش إعلانات في مناطق.</p>';
-      }
-      var tbl = $("#homePrices");
-      if (tbl) {
-        var top = areaRows(d.list).filter(function (s) { return s.aptPpm; }).slice(0, 4);
-        tbl.innerHTML = '<thead><tr><th>المنطقة</th><th>متوسط متر الشقق</th><th>عدد الإعلانات</th></tr></thead><tbody>' +
-          (top.length ? top.map(function (s) {
-            return "<tr><td>" + esc(s.name) + "</td><td>" + fmt(s.aptPpm) + " ج</td><td>" + s.n + "</td></tr>";
-          }).join("") : '<tr><td colspan="3">لسه مفيش بيانات كفاية.</td></tr>') + "</tbody>";
-      }
       var up = $("#updatedAt"); if (up && d.updated) up.textContent = "آخر تحديث: " + d.updated;
     }).catch(function () {
       $("#latestGrid").innerHTML = '<p class="empty">تعذر تحميل البيانات. جرّب تحديث الصفحة.</p>';
@@ -166,50 +123,23 @@
   /* ---------- صفحة العقارات ---------- */
   function initList() {
     applyConfig();
-    fillSelect($("#fType"), (CFG.types || []), "كل الأنواع");
-    fillSelect($("#fArea"), (CFG.areas || []).map(function (a) { return { v: a.slug, n: a.name }; }), "كل المناطق");
-    var params = new URLSearchParams(location.search);
-    if (params.get("type")) $("#fType").value = params.get("type");
-    if (params.get("area")) $("#fArea").value = params.get("area");
-    if (params.get("max")) $("#fMax").value = params.get("max");
-    if (params.get("sort")) $("#fSort").value = params.get("sort");
-    if (params.get("q")) $("#fQ").value = params.get("q");
-    if (params.get("area")) {
-      $("#listTitle").textContent = "عقارات للبيع في " + areaName(params.get("area"));
-      $("#listSub").textContent = "كل اللي معروض في " + areaName(params.get("area")) + " دلوقتي.";
-    }
+    var q = (new URLSearchParams(location.search).get("q") || "").trim();
     loadData().then(function (d) {
-      function apply() {
-        var type = $("#fType").value, area = $("#fArea").value, beds = Number($("#fBeds").value) || 0,
-          max = Number($("#fMax").value) || 0, sort = $("#fSort").value,
-          q = ($("#fQ") ? $("#fQ").value : "").trim();
-        var toks = q ? norm(q).split(" ").filter(Boolean) : [];
-        var items = d.list.filter(function (p) {
-          if (type && p.type !== type) return false;
-          if (area && p.area !== area) return false;
-          if (beds && (Number(p.beds) || 0) < beds) return false;
-          if (max && p.price > max) return false;
-          if (toks.length) { var h = haystack(p); if (!toks.every(function (t) { return h.indexOf(t) >= 0; })) return false; }
-          return true;
+      var items = d.list.slice().sort(byNew);
+      if (q) {
+        var toks = norm(q).split(" ").filter(Boolean);
+        items = items.filter(function (p) {
+          var h = haystack(p);
+          return toks.every(function (t) { return h.indexOf(t) >= 0; });
         });
-        items.sort(function (a, b) {
-          if (sort === "cheap") return a.price - b.price;
-          if (sort === "expensive") return b.price - a.price;
-          if (sort === "big") return (b.size || 0) - (a.size || 0);
-          if (sort === "meter") return (ppm(a) || 9e9) - (ppm(b) || 9e9);
-          return byNew(a, b);
-        });
-        renderGrid($("#listGrid"), items);
-        $("#resultCount").textContent = items.length
-          ? (q ? items.length + " نتيجة عن «" + q + "»" : items.length + " عقار معروض")
-          : (q ? "مفيش نتايج عن «" + q + "». جرّب كلمة أعم أو شيل الفلاتر." : "مفيش نتايج بالفلاتر دي");
+        $("#listBar").hidden = false;
+        $("#searchNote").textContent = "نتايج البحث عن «" + q + "»";
+        document.title = "بحث: " + q + " | " + (CFG.siteName || "");
+        var meta = document.querySelector('meta[name="description"]');
+        if (meta) meta.setAttribute("content", "نتايج البحث عن " + q + " في عقارات سيدي سالم.");
       }
-      ["#fQ", "#fType", "#fArea", "#fBeds", "#fMax", "#fSort"].forEach(function (s) {
-        var el = $(s); if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
-      });
-      $("#filters").addEventListener("submit", function (e) { e.preventDefault(); apply(); });
-      $("#fReset").addEventListener("click", function () { setTimeout(apply, 10); });
-      apply();
+      renderGrid($("#listGrid"), items, q ? "مفيش نتايج عن «" + q + "». جرّب كلمة تانية أو امسح البحث." : "مفيش عقارات منشورة دلوقتي.");
+      $("#resultCount").textContent = items.length ? items.length + (q ? " نتيجة" : " عقار معروض") : "";
     }).catch(function () {
       $("#listGrid").innerHTML = '<p class="empty">تعذر تحميل البيانات. جرّب تحديث الصفحة.</p>';
     });
@@ -283,68 +213,6 @@
     });
   }
 
-  /* ---------- المناطق ---------- */
-  function initAreas() {
-    applyConfig();
-    loadData().then(function (d) {
-      var rows = areaRows(d.list);
-      var el = $("#areaGrid");
-      if (!rows.length) { el.innerHTML = '<p class="empty">لسه مفيش إعلانات.</p>'; return; }
-      el.innerHTML = rows.map(function (s) {
-        return '<a class="area-card" href="area.html?a=' + encodeURIComponent(s.slug) + '">' +
-          "<b>" + esc(s.name) + "</b>" +
-          "<span>" + s.n + " إعلان</span>" +
-          (s.aptPpm ? "<em>متوسط متر الشقق " + fmt(s.aptPpm) + " ج</em>" : "<em>لسه مفيش بيانات سعر</em>") +
-          "</a>";
-      }).join("");
-    }).catch(function () { $("#areaGrid").innerHTML = '<p class="empty">تعذر تحميل البيانات.</p>'; });
-  }
-
-  function initArea() {
-    applyConfig();
-    var slug = new URLSearchParams(location.search).get("a");
-    var name = areaName(slug);
-    $("#areaTitle").textContent = "عقارات للبيع في " + name;
-    $("#crumb").textContent = name;
-    document.title = "عقارات للبيع في " + name + " | " + (CFG.siteName || "");
-    loadData().then(function (d) {
-      var items = d.list.filter(function (p) { return p.area === slug; }).sort(byNew);
-      $("#areaSub").textContent = items.length ? items.length + " عقار معروض في " + name : "لسه مفيش إعلانات في " + name + ".";
-      var rows = areaRows(d.list).filter(function (s) { return s.slug === slug; })[0];
-      $("#areaStats").innerHTML = rows ? (
-        '<div class="stat"><b>' + rows.n + "</b><span>إعلان</span></div>" +
-        (rows.aptPpm ? '<div class="stat"><b>' + fmt(rows.aptPpm) + "</b><span>متوسط متر الشقق</span></div>" : "") +
-        (rows.min ? '<div class="stat"><b>' + shortPrice(rows.min) + "</b><span>أقل سعر</span></div>" : "") +
-        (rows.max ? '<div class="stat"><b>' + shortPrice(rows.max) + "</b><span>أعلى سعر</span></div>" : "")
-      ) : "";
-      renderGrid($("#areaGrid"), items, "مفيش عقارات في المنطقة دي دلوقتي.");
-    }).catch(function () { $("#areaGrid").innerHTML = '<p class="empty">تعذر تحميل البيانات.</p>'; });
-  }
-
-  /* ---------- أسعار المتر ---------- */
-  function initPrices() {
-    applyConfig();
-    loadData().then(function (d) {
-      var rows = areaRows(d.list);
-      $("#pricesTable").innerHTML = '<thead><tr><th>المنطقة</th><th>الإعلانات</th><th>متر الشقق</th><th>متر الأراضي</th><th>أقل سعر</th></tr></thead><tbody>' +
-        (rows.length ? rows.map(function (s) {
-          return "<tr><td>" + esc(s.name) + "</td><td>" + s.n + "</td><td>" + (s.aptPpm ? fmt(s.aptPpm) : "—") + "</td><td>" + (s.landPpm ? fmt(s.landPpm) : "—") + "</td><td>" + shortPrice(s.min) + "</td></tr>";
-        }).join("") : '<tr><td colspan="5">لسه مفيش بيانات.</td></tr>') + "</tbody>";
-
-      var apts = d.list.filter(function (p) { return p.type === "apartment" && ppm(p); });
-      var groups = {};
-      apts.forEach(function (p) { (groups[p.area] = groups[p.area] || []).push(p); });
-      var keys = Object.keys(groups);
-      $("#pricesApartments").innerHTML = '<thead><tr><th>المنطقة</th><th>عدد الشقق</th><th>متوسط المتر</th><th>متوسط سعر الشقة</th><th>أرخص شقة</th></tr></thead><tbody>' +
-        (keys.length ? keys.map(function (k) {
-          var g = groups[k], sumM = 0, sumP = 0, min = Infinity;
-          g.forEach(function (p) { sumM += ppm(p); sumP += p.price; if (p.price < min) min = p.price; });
-          return "<tr><td>" + esc(areaName(k)) + "</td><td>" + g.length + "</td><td>" + fmt(Math.round(sumM / g.length)) + "</td><td>" + shortPrice(Math.round(sumP / g.length)) + "</td><td>" + shortPrice(min) + "</td></tr>";
-        }).join("") : '<tr><td colspan="5">لسه مفيش شقق معروضة.</td></tr>') + "</tbody>";
-      $("#pricesNote").textContent = "آخر تحديث للبيانات: " + (d.updated || "—") + ". الأسعار المطلوبة من البائعين، مش أسعار بيع فعلية.";
-    }).catch(function () { $("#pricesTable").innerHTML = '<tbody><tr><td>تعذر تحميل البيانات.</td></tr></tbody>'; });
-  }
-
   function initContact() {
     applyConfig();
     var disp = CFG.whatsappDisplay || waNumber();
@@ -354,7 +222,7 @@
 
   window.AQ = {
     initHome: initHome, initList: initList, initProperty: initProperty,
-    initAreas: initAreas, initArea: initArea, initPrices: initPrices, initContact: initContact,
+    initContact: initContact,
     waLink: waLink, waNumberFor: waNumberFor, phoneDisplay: phoneDisplay, fmt: fmt, esc: esc, loadData: loadData, propUrl: propUrl, waPropText: waPropText,
     areaName: areaName, typeName: typeName, ppm: ppm, CFG: CFG
   };
