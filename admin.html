@@ -302,7 +302,7 @@ code{background:#eef3f1;padding:1px 5px;border-radius:5px;font-size:12.5px}
 
   function saveQuiet(okText){
     msg("جاري الحفظ…","work");
-    return writeData(data).then(function(){ msg(okText+" ✓ التعديلات بتظهر على الموقع خلال دقيقة.","ok"); renderList(); })
+    return writeData(data).then(function(){ msg(okText+" ✓ التعديلات بتظهر على الموقع بعد دقيقة لعشر دقايق.","ok"); renderList(); })
       .catch(function(e){ msg("فشل الحفظ: "+e.message,"err"); throw e; });
   }
 
@@ -394,6 +394,8 @@ code{background:#eef3f1;padding:1px 5px;border-radius:5px;font-size:12.5px}
       files.forEach(function(f){
         if(!/^image\//.test(f.type)) return;
         if(newFiles.length + keepImages.length >= 10) return;
+        var dup = newFiles.some(function(x){ return x.file.name===f.name && x.file.size===f.size && x.file.lastModified===f.lastModified; });
+        if(dup) return;
         newFiles.push({file:f, url:URL.createObjectURL(f)});
       });
       e.target.value=""; renderPreviews();
